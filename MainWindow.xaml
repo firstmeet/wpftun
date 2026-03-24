@@ -1,0 +1,788 @@
+﻿<Window x:Class="WpfApp1.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="进程级分流代理客户端"
+        Width="1380"
+        Height="860"
+        MinWidth="1240"
+        MinHeight="760"
+        Style="{StaticResource MaterialDesignWindow}"
+        TextElement.FontWeight="Regular"
+        TextElement.FontSize="14"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="NavButtonStyle" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="MinHeight" Value="52" />
+            <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="10" />
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="BorderBrush" Value="#00000000" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#EAF2FF" />
+        </Style>
+        <Style x:Key="ProxyActionButtonStyle" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style x:Key="RuleActionButtonStyle" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="MinHeight" Value="30" />
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                    <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="Transparent" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                    <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="TextBlock" x:Key="CenteredCellTextStyle">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="CenteredTextColumnElementStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Left" />
+        </Style>
+    </Window.Resources>
+
+    <materialDesign:DialogHost x:Name="AddProxyDialogHost"
+                               Grid.ColumnSpan="2"
+                               DialogTheme="Inherit"
+                               CloseOnClickAway="False">
+        <materialDesign:DialogHost.DialogContent>
+            <Border Width="540" Padding="28" Background="{DynamicResource MaterialDesignPaper}">
+                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="ProxyDialogTitleTextBlock" FontSize="24" FontWeight="SemiBold" Text="添加代理节点" />
+                        <TextBlock x:Name="ProxyDialogHintTextBlock"
+                                   Margin="0,8,0,0"
+                                   Opacity="0.72"
+                                   Text="使用 Material Design 表单样式。账号和密码为可选项。" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="16" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="16" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBox x:Name="ProxyNameTextBox"
+                                 Grid.Row="0"
+                                 materialDesign:HintAssist.Hint="名称"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        <ComboBox x:Name="ProxyTypeComboBox"
+                                  Grid.Row="0"
+                                  Grid.Column="2"
+                                  materialDesign:HintAssist.Hint="代理类型"
+                                  Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+
+                        <TextBox x:Name="ProxyHostTextBox"
+                                 Grid.Row="2"
+                                 materialDesign:HintAssist.Hint="主机地址"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        <TextBox x:Name="ProxyPortTextBox"
+                                 Grid.Row="2"
+                                 Grid.Column="2"
+                                 materialDesign:HintAssist.Hint="端口"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+
+                        <TextBox x:Name="ProxyUsernameTextBox"
+                                 Grid.Row="4"
+                                 materialDesign:HintAssist.Hint="账号，可选"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        <PasswordBox x:Name="ProxyPasswordBox"
+                                     Grid.Row="4"
+                                     Grid.Column="2"
+                                     materialDesign:HintAssist.Hint="密码，可选"
+                                     Style="{StaticResource MaterialDesignOutlinedPasswordBox}" />
+                    </Grid>
+
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}"
+                                Click="CloseAddProxyDialogButton_OnClick"
+                                Content="取消" />
+                        <Button Margin="12,0,0,0"
+                                x:Name="SaveProxyButton"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                Click="AddProxyButton_OnClick"
+                                Content="保存代理" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </materialDesign:DialogHost.DialogContent>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="296" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#0F172A" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <materialDesign:Card Padding="18" UniformCornerRadius="20" Background="#162033">
+                        <StackPanel>
+                            <DockPanel LastChildFill="False">
+                                <Border Width="42"
+                                        Height="42"
+                                        Background="#1D4ED8"
+                                        CornerRadius="14"
+                                        Margin="0,0,12,0">
+                                    <materialDesign:PackIcon Kind="Routes"
+                                                             Width="22"
+                                                             Height="22"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Center"
+                                                             Foreground="White" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock FontSize="21" FontWeight="SemiBold" Foreground="#F8FAFC" Text="分流客户端" />
+                                    <TextBlock Margin="0,2,0,0" Foreground="#93A4BF" Text="Material workspace" />
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock Margin="0,14,0,0"
+                                       Foreground="#A8B8CF"
+                                       TextWrapping="Wrap"
+                                       Text="规则与代理管理拆分为两个工作区，右侧只展示当前模块内容。" />
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Grid.Row="2" Padding="12" UniformCornerRadius="18" Background="#121C2E">
+                        <StackPanel>
+                            <TextBlock Margin="8,4,8,10" Foreground="#8CA3BD" Text="导航" />
+                        <Button x:Name="HomeNavButton" Style="{StaticResource NavButtonStyle}" Click="HomeNavButton_OnClick">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="HomeOutline" Width="18" Height="18" Margin="0,0,12,0" />
+                                <TextBlock VerticalAlignment="Center" LineStackingStrategy="BlockLineHeight" LineHeight="20" Text="主页" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="RulesNavButton" Style="{StaticResource NavButtonStyle}" Click="RulesNavButton_OnClick">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="TuneVariant" Width="18" Height="18" Margin="0,0,12,0" />
+                                <TextBlock VerticalAlignment="Center" LineStackingStrategy="BlockLineHeight" LineHeight="20" Text="规则模块" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="ProxiesNavButton" Style="{StaticResource NavButtonStyle}" Click="ProxiesNavButton_OnClick">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="LanConnect" Width="18" Height="18" Margin="0,0,12,0" />
+                                <TextBlock VerticalAlignment="Center" LineStackingStrategy="BlockLineHeight" LineHeight="20" Text="代理管理" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="LogsNavButton" Style="{StaticResource NavButtonStyle}" Click="LogsNavButton_OnClick">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="TextBoxSearchOutline" Width="18" Height="18" Margin="0,0,12,0" />
+                                <TextBlock VerticalAlignment="Center" LineStackingStrategy="BlockLineHeight" LineHeight="20" Text="日志" />
+                            </StackPanel>
+                        </Button>
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Grid.Row="4" Padding="18" UniformCornerRadius="18" Background="#121C2E">
+                        <StackPanel>
+                            <DockPanel>
+                                <materialDesign:PackIcon Kind="InformationOutline" Width="18" Height="18" Margin="0,0,8,0" Foreground="#60A5FA" />
+                                <TextBlock Foreground="#8CA3BD" Text="当前状态" />
+                            </DockPanel>
+                            <TextBlock x:Name="StatusTextBlock" Margin="0,12,0,6" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" Text="就绪" />
+                            <TextBlock x:Name="StatusHintTextBlock" Foreground="#A8B8CF" TextWrapping="Wrap" Text="规则支持进程名、PID、窗口拾取三种方式。代理支持 HTTP、HTTPS、SOCKS5。" />
+                        </StackPanel>
+                    </materialDesign:Card>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="1" Background="{DynamicResource MaterialDesignPaper}">
+                <ScrollViewer x:Name="ContentScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="24">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="20" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <materialDesign:Card Grid.Row="0" Padding="24" UniformCornerRadius="20">
+                            <StackPanel>
+                                <TextBlock x:Name="SectionTitleTextBlock" FontSize="30" FontWeight="SemiBold" Text="规则模块" />
+                                <TextBlock x:Name="SectionDescriptionTextBlock"
+                                           Margin="0,8,0,0"
+                                           Opacity="0.72"
+                                           Text="管理匹配规则、窗口拾取和活跃窗口组。" />
+                            </StackPanel>
+                        </materialDesign:Card>
+
+                        <Grid Grid.Row="2">
+                            <Grid x:Name="HomeSection" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="20" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <materialDesign:Card Padding="20" UniformCornerRadius="18">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock FontSize="22" FontWeight="SemiBold" Text="运行控制" />
+                                            <TextBlock Margin="0,8,0,0" Opacity="0.72" Text="展示驱动和服务状态，并提供全局开启/关闭入口。" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <Button Style="{StaticResource MaterialDesignOutlinedButton}" Click="ImportConfigButton_OnClick" Content="导入配置" />
+                                            <Button Margin="12,0,0,0" Style="{StaticResource MaterialDesignOutlinedButton}" Click="ExportConfigButton_OnClick" Content="导出配置" />
+                                            <Button x:Name="StartServiceButton" Margin="12,0,0,0" Style="{StaticResource MaterialDesignRaisedButton}" Click="StartServiceButton_OnClick" Content="开启" />
+                                            <Button x:Name="StopServiceButton" Margin="12,0,0,0" Style="{StaticResource MaterialDesignOutlinedButton}" Click="StopServiceButton_OnClick" Content="关闭" />
+                                        </StackPanel>
+                                    </Grid>
+                                </materialDesign:Card>
+                                <Grid Grid.Row="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <materialDesign:Card Grid.Row="0" Grid.Column="0" Padding="20" UniformCornerRadius="18">
+                                        <StackPanel>
+                                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="驱动状态" />
+                                            <TextBlock x:Name="DriverStatusTextBlock" Margin="0,12,0,6" FontSize="28" FontWeight="SemiBold" Text="未接入" />
+                                            <TextBlock x:Name="DriverHintTextBlock" Opacity="0.72" Text="WinDivert 尚未真实接入，当前展示的是客户端本地诊断状态。" />
+                                        </StackPanel>
+                                    </materialDesign:Card>
+                                    <materialDesign:Card Grid.Row="0" Grid.Column="2" Padding="20" UniformCornerRadius="18">
+                                        <StackPanel>
+                                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="全局运行状态" />
+                                            <TextBlock x:Name="RuntimeStatusTextBlock" Margin="0,12,0,6" FontSize="28" FontWeight="SemiBold" Text="已关闭" />
+                                            <TextBlock x:Name="RuntimeHintTextBlock" Opacity="0.72" Text="开启后会同步激活规则引擎和代理服务。" />
+                                        </StackPanel>
+                                    </materialDesign:Card>
+                                    <materialDesign:Card Grid.Row="2" Grid.Column="0" Padding="20" UniformCornerRadius="18">
+                                        <StackPanel>
+                                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="规则引擎" />
+                                            <TextBlock x:Name="RuleEngineStatusTextBlock" Margin="0,12,0,6" FontSize="24" FontWeight="SemiBold" Text="待机" />
+                                            <TextBlock x:Name="RuleEngineHintTextBlock" Opacity="0.72" Text="负责进程名、PID、窗口拾取规则匹配。" />
+                                        </StackPanel>
+                                    </materialDesign:Card>
+                                    <materialDesign:Card Grid.Row="2" Grid.Column="2" Padding="20" UniformCornerRadius="18">
+                                        <StackPanel>
+                                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="代理服务" />
+                                            <TextBlock x:Name="ProxyServiceStatusTextBlock" Margin="0,12,0,6" FontSize="24" FontWeight="SemiBold" Text="待机" />
+                                            <TextBlock x:Name="ProxyServiceHintTextBlock" Opacity="0.72" Text="展示当前可用代理节点数量。" />
+                                            <TextBlock x:Name="FakeIpStatusTextBlock" Margin="0,8,0,0" Opacity="0.72" Text="Fake IP: 未接入" />
+                                        </StackPanel>
+                                    </materialDesign:Card>
+
+                                    <Grid Grid.Row="4" Grid.ColumnSpan="3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:Card Grid.Column="0" Padding="20" UniformCornerRadius="18">
+                                            <StackPanel>
+                                                <TextBlock FontSize="16" FontWeight="SemiBold" Text="启用规则" />
+                                                <TextBlock x:Name="EnabledRulesCountTextBlock" Margin="0,10,0,4" FontSize="28" FontWeight="SemiBold" Text="0" />
+                                                <TextBlock x:Name="TotalRulesCountTextBlock" Opacity="0.72" Text="总规则 0 条" />
+                                            </StackPanel>
+                                        </materialDesign:Card>
+                                        <materialDesign:Card Grid.Column="2" Padding="20" UniformCornerRadius="18">
+                                            <StackPanel>
+                                                <TextBlock FontSize="16" FontWeight="SemiBold" Text="启用代理" />
+                                                <TextBlock x:Name="EnabledProxiesCountTextBlock" Margin="0,10,0,4" FontSize="28" FontWeight="SemiBold" Text="0" />
+                                                <TextBlock x:Name="TotalProxiesCountTextBlock" Opacity="0.72" Text="总代理 0 个" />
+                                            </StackPanel>
+                                        </materialDesign:Card>
+                                        <materialDesign:Card Grid.Column="4" Padding="20" UniformCornerRadius="18">
+                                            <StackPanel>
+                                                <TextBlock FontSize="16" FontWeight="SemiBold" Text="窗口规则组" />
+                                                <TextBlock x:Name="WindowGroupCountTextBlock" Margin="0,10,0,4" FontSize="28" FontWeight="SemiBold" Text="0" />
+                                                <TextBlock Opacity="0.72" Text="来自窗口拾取的动态进程树" />
+                                            </StackPanel>
+                                        </materialDesign:Card>
+                                        <materialDesign:Card Grid.Column="6" Padding="20" UniformCornerRadius="18">
+                                            <StackPanel>
+                                                <TextBlock FontSize="16" FontWeight="SemiBold" Text="最近检查" />
+                                                <TextBlock x:Name="LastCheckedTextBlock" Margin="0,10,0,4" FontSize="28" FontWeight="SemiBold" Text="--:--:--" />
+                                                <TextBlock Opacity="0.72" Text="主页诊断更新时间" />
+                                            </StackPanel>
+                                        </materialDesign:Card>
+                                    </Grid>
+                                    <materialDesign:Card Grid.Row="6" Grid.ColumnSpan="3" Padding="20" UniformCornerRadius="18">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="16" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <StackPanel>
+                                                <TextBlock FontSize="18" FontWeight="SemiBold" Text="实时路由命中" />
+                                                <TextBlock Margin="0,8,0,0" Opacity="0.72" Text="展示当前被命中的规则、代理和进程，便于验证运行时路由是否正确。" />
+                                            </StackPanel>
+                                            <DataGrid x:Name="RuntimeRouteStatsDataGrid"
+                                                      Grid.Row="2"
+                                                      AutoGenerateColumns="False"
+                                                      CanUserAddRows="False"
+                                                      CanUserDeleteRows="False"
+                                                      IsReadOnly="True"
+                                                      materialDesign:DataGridAssist.CellPadding="12,8"
+                                                      ItemsSource="{Binding RuntimeRouteStats}">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="规则" Binding="{Binding RuleName}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="1.2*" />
+                                                    <DataGridTextColumn Header="代理" Binding="{Binding ProxyName}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="1.1*" />
+                                                    <DataGridTextColumn Header="进程" Binding="{Binding ProcessDisplay}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="1.3*" />
+                                                    <DataGridTextColumn Header="命中包" Binding="{Binding PacketCount}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="100" />
+                                                    <DataGridTextColumn Header="命中字节" Binding="{Binding ByteCount}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="120" />
+                                                    <DataGridTextColumn Header="最近命中" Binding="{Binding LastHitDisplay}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="110" />
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </Grid>
+                                    </materialDesign:Card>
+                                </Grid>
+                            </Grid>
+
+                            <materialDesign:DialogHost x:Name="AddRuleDialogHost" DialogTheme="Inherit" CloseOnClickAway="False">
+                                <materialDesign:DialogHost.DialogContent>
+                                    <Border Width="720" Padding="28" Background="{DynamicResource MaterialDesignPaper}">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="20" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="16" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <StackPanel>
+                                                <TextBlock x:Name="RuleDialogTitleTextBlock" FontSize="24" FontWeight="SemiBold" Text="添加规则" />
+                                                <TextBlock x:Name="RuleDialogHintTextBlock" Margin="0,8,0,0" Opacity="0.72" Text="支持进程名、PID 和窗口拾取三种规则模式。" />
+                                            </StackPanel>
+                                            <Grid Grid.Row="2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="1.15*" />
+                                                    <ColumnDefinition Width="16" />
+                                                    <ColumnDefinition Width="1*" />
+                                                    <ColumnDefinition Width="16" />
+                                                    <ColumnDefinition Width="1*" />
+                                                    <ColumnDefinition Width="16" />
+                                                    <ColumnDefinition Width="1*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="RuleNameTextBox"
+                                                         Grid.Column="0"
+                                                         materialDesign:HintAssist.Hint="规则名称"
+                                                         Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                                                <ComboBox x:Name="RuleTypeComboBox"
+                                                          Grid.Column="2"
+                                                          SelectionChanged="RuleTypeComboBox_OnSelectionChanged"
+                                                          materialDesign:HintAssist.Hint="匹配方式"
+                                                          Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                                                <TextBox x:Name="RuleValueTextBox"
+                                                         Grid.Column="4"
+                                                         materialDesign:HintAssist.Hint="匹配值"
+                                                         Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                                                <ComboBox x:Name="RuleProxyComboBox"
+                                                          Grid.Column="6"
+                                                          DisplayMemberPath="Name"
+                                                          materialDesign:HintAssist.Hint="绑定代理"
+                                                          Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                                            </Grid>
+                                            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <TextBlock x:Name="CurrentPointTextBlock" Margin="0,0,16,0" VerticalAlignment="Center" Opacity="0.72" Text="未开始窗口拾取" />
+                                                <Button x:Name="PickerButton"
+                                                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                        ClickMode="Press"
+                                                        PreviewMouseLeftButtonDown="PickerButton_OnPreviewMouseLeftButtonDown"
+                                                        PreviewMouseLeftButtonUp="PickerButton_OnPreviewMouseLeftButtonUp"
+                                                        MouseMove="PickerButton_OnMouseMove"
+                                                        Content="窗口拾取" />
+                                                <Button Margin="12,0,0,0"
+                                                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                        Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}"
+                                                        Click="CloseAddRuleDialogButton_OnClick"
+                                                        Content="取消" />
+                        <Button Margin="12,0,0,0"
+                                x:Name="SaveRuleButton"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                Click="AddRuleButton_OnClick"
+                                Content="保存规则" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </materialDesign:DialogHost.DialogContent>
+
+                                <Grid x:Name="RulesSection">
+                                    <materialDesign:Card Padding="20" UniformCornerRadius="18">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="16" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="16" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock FontSize="22" FontWeight="SemiBold" Text="规则列表" />
+                                                    <TextBlock Margin="0,8,0,0" Opacity="0.72" Text="默认只展示规则列表；添加规则通过弹窗完成，并可在弹窗中进行窗口拾取。" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1"
+                                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                                        Click="OpenAddRuleDialogButton_OnClick"
+                                                        Content="添加规则" />
+                                            </Grid>
+                                            <Grid Grid.Row="2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="2*" />
+                                                    <ColumnDefinition Width="12" />
+                                                    <ColumnDefinition Width="140" />
+                                                    <ColumnDefinition Width="12" />
+                                                    <ColumnDefinition Width="160" />
+                                                    <ColumnDefinition Width="12" />
+                                                    <ColumnDefinition Width="180" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="RuleSearchTextBox"
+                                                         Grid.Column="0"
+                                                         TextChanged="RuleFilterTextBox_OnTextChanged"
+                                                         materialDesign:HintAssist.Hint="搜索规则名称、匹配值、代理名称"
+                                                         Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                                                <ComboBox x:Name="RuleStatusFilterComboBox"
+                                                          Grid.Column="2"
+                                                          SelectionChanged="RuleFilterComboBox_OnSelectionChanged"
+                                                          Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                                                <ComboBox x:Name="RuleTypeFilterComboBox"
+                                                          Grid.Column="4"
+                                                          SelectionChanged="RuleFilterComboBox_OnSelectionChanged"
+                                                          Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                                                <ComboBox x:Name="RuleSortComboBox"
+                                                          Grid.Column="6"
+                                                          SelectionChanged="RuleSortComboBox_OnSelectionChanged"
+                                                          Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                                            </Grid>
+                                                <DataGrid x:Name="RulesDataGrid"
+                                                      Grid.Row="4"
+                                                      AutoGenerateColumns="False"
+                                                      CanUserAddRows="False"
+                                                      CanUserDeleteRows="False"
+                                                      IsReadOnly="True"
+                                                      SelectionChanged="RulesDataGrid_OnSelectionChanged"
+                                                      materialDesign:DataGridAssist.CellPadding="12,8"
+                                                      ItemsSource="{Binding RulesView}">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="规则名称" Binding="{Binding RuleName}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="1.3*" />
+                                                    <DataGridTextColumn Header="匹配方式" Binding="{Binding MatchType}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="120" />
+                                                    <DataGridTextColumn Header="匹配值" Binding="{Binding MatchValue}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="1.35*" />
+                                                    <DataGridTextColumn Header="代理名称" Binding="{Binding ProxyName}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="1.05*" />
+                                                    <DataGridTextColumn Header="状态" Binding="{Binding Status}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="90" />
+                                                    <DataGridTextColumn Header="创建时间" Binding="{Binding CreatedAtDisplay}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="120" />
+                                                    <DataGridTemplateColumn Header="操作" Width="320">
+                                                        <DataGridTemplateColumn.CellTemplate>
+                                                            <DataTemplate>
+                                                                <WrapPanel VerticalAlignment="Center">
+                                                                    <Button Style="{StaticResource RuleActionButtonStyle}"
+                                                                            Click="EditRuleButton_OnClick"
+                                                                            Tag="{Binding}">
+                                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                            <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PencilOutline" />
+                                                                            <TextBlock Style="{StaticResource CenteredCellTextStyle}" Text="编辑" />
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                    <Button Style="{StaticResource RuleActionButtonStyle}"
+                                                                            Click="ToggleRuleEnabledButton_OnClick"
+                                                                            Tag="{Binding}">
+                                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                            <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Power" />
+                                                                            <TextBlock VerticalAlignment="Center">
+                                                                                <TextBlock.Style>
+                                                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource CenteredCellTextStyle}">
+                                                                                        <Setter Property="Text" Value="禁用" />
+                                                                                        <Style.Triggers>
+                                                                                            <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                                                                                <Setter Property="Text" Value="启用" />
+                                                                                            </DataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </TextBlock.Style>
+                                                                            </TextBlock>
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                    <Button Style="{StaticResource RuleActionButtonStyle}"
+                                                                            Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                                            BorderBrush="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                                            Click="DeleteRuleButton_OnClick"
+                                                                            Tag="{Binding}">
+                                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                            <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="DeleteOutline" />
+                                                                            <TextBlock Style="{StaticResource CenteredCellTextStyle}" Text="删除" />
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                </WrapPanel>
+                                                            </DataTemplate>
+                                                        </DataGridTemplateColumn.CellTemplate>
+                                                    </DataGridTemplateColumn>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </Grid>
+                                    </materialDesign:Card>
+                                </Grid>
+                            </materialDesign:DialogHost>
+
+                            <Grid x:Name="ProxiesSection" Visibility="Collapsed">
+                                <materialDesign:Card Padding="20" UniformCornerRadius="18">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="16" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="16" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock FontSize="22" FontWeight="SemiBold" Text="代理节点列表" />
+                                                <TextBlock Margin="0,8,0,0" Opacity="0.72" Text="初始只展示代理列表；新增节点通过 Material 对话框录入名称、类型、地址、端口和可选认证信息。" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                                <Button Style="{StaticResource MaterialDesignRaisedButton}" Click="OpenAddProxyDialogButton_OnClick" Content="添加代理" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Grid.Row="2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*" />
+                                                <ColumnDefinition Width="12" />
+                                                <ColumnDefinition Width="140" />
+                                                <ColumnDefinition Width="12" />
+                                                <ColumnDefinition Width="160" />
+                                                <ColumnDefinition Width="12" />
+                                                <ColumnDefinition Width="180" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="ProxySearchTextBox"
+                                                     Grid.Column="0"
+                                                     TextChanged="ProxyFilterTextBox_OnTextChanged"
+                                                     materialDesign:HintAssist.Hint="搜索名称、主机、地址、账号"
+                                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                                            <ComboBox x:Name="ProxyStatusFilterComboBox"
+                                                      Grid.Column="2"
+                                                      SelectionChanged="ProxyFilterComboBox_OnSelectionChanged"
+                                                      Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                                            <ComboBox x:Name="ProxyTypeFilterComboBox"
+                                                      Grid.Column="4"
+                                                      SelectionChanged="ProxyFilterComboBox_OnSelectionChanged"
+                                                      Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                                            <ComboBox x:Name="ProxySortComboBox"
+                                                      Grid.Column="6"
+                                                      SelectionChanged="ProxySortComboBox_OnSelectionChanged"
+                                                      Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+                                        </Grid>
+                                        <DataGrid x:Name="ProxiesDataGrid"
+                                                  Grid.Row="4"
+                                                  AutoGenerateColumns="False"
+                                                  CanUserAddRows="False"
+                                                  CanUserDeleteRows="False"
+                                                  IsReadOnly="True"
+                                                  materialDesign:DataGridAssist.CellPadding="12,8"
+                                                  ItemsSource="{Binding ProxiesView}">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="名称" Binding="{Binding Name}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="1.2*" />
+                                                <DataGridTextColumn Header="类型" Binding="{Binding Type}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="120" />
+                                                <DataGridTextColumn Header="主机" Binding="{Binding Host}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="1.2*" />
+                                                <DataGridTextColumn Header="端口" Binding="{Binding Port}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="100" />
+                                                <DataGridTextColumn Header="地址" Binding="{Binding DisplayAddress}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="1.7*" />
+                                                <DataGridTextColumn Header="账号" Binding="{Binding AuthDisplay}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="120" />
+                                                <DataGridTextColumn Header="状态" Binding="{Binding Status}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="90" />
+                                                <DataGridTemplateColumn Header="操作" Width="340">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <WrapPanel VerticalAlignment="Center">
+                                                                <Button Style="{StaticResource ProxyActionButtonStyle}"
+                                                                        Click="EditProxyButton_OnClick"
+                                                                        Tag="{Binding}">
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <materialDesign:PackIcon Width="14"
+                                                                                                 Height="14"
+                                                                                                 Margin="0,0,6,0"
+                                                                                                 VerticalAlignment="Center"
+                                                                                                 Kind="PencilOutline" />
+                                                                        <TextBlock Style="{StaticResource CenteredCellTextStyle}" Text="编辑" />
+                                                                    </StackPanel>
+                                                                </Button>
+                                                                <Button Style="{StaticResource ProxyActionButtonStyle}"
+                                                                        Click="ToggleProxyEnabledButton_OnClick"
+                                                                        Tag="{Binding}">
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <materialDesign:PackIcon Width="14"
+                                                                                                 Height="14"
+                                                                                                 Margin="0,0,6,0"
+                                                                                                 VerticalAlignment="Center"
+                                                                                                 Kind="Power" />
+                                                                        <TextBlock VerticalAlignment="Center">
+                                                                            <TextBlock.Style>
+                                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource CenteredCellTextStyle}">
+                                                                                    <Setter Property="Text" Value="禁用" />
+                                                                                    <Style.Triggers>
+                                                                                        <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                                                                            <Setter Property="Text" Value="启用" />
+                                                                                        </DataTrigger>
+                                                                                    </Style.Triggers>
+                                                                                </Style>
+                                                                            </TextBlock.Style>
+                                                                        </TextBlock>
+                                                                    </StackPanel>
+                                                                </Button>
+                                                                <Button Style="{StaticResource ProxyActionButtonStyle}"
+                                                                        Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                                        BorderBrush="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                                        Click="DeleteProxyButton_OnClick"
+                                                                        Tag="{Binding}">
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <materialDesign:PackIcon Width="14"
+                                                                                                 Height="14"
+                                                                                                 Margin="0,0,6,0"
+                                                                                                 VerticalAlignment="Center"
+                                                                                                 Kind="DeleteOutline" />
+                                                                        <TextBlock Style="{StaticResource CenteredCellTextStyle}" Text="删除" />
+                                                                    </StackPanel>
+                                                                </Button>
+                                                            </WrapPanel>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </Grid>
+                                </materialDesign:Card>
+                            </Grid>
+                            <Grid x:Name="LogsSection" Height="{Binding ElementName=ContentScrollViewer, Path=ViewportHeight}" Visibility="Collapsed">
+                                <materialDesign:Card Padding="20" UniformCornerRadius="18">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="16" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock FontSize="22" FontWeight="SemiBold" Text="运行日志" />
+                                                <TextBlock Margin="0,8,0,0" Opacity="0.72" Text="查看 WinDivert、规则、代理和窗口拾取的关键事件时间线。" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                <Button Style="{StaticResource MaterialDesignOutlinedButton}" Click="ExportLogsButton_OnClick" Content="导出日志" />
+                                                <Button Margin="12,0,0,0" Style="{StaticResource MaterialDesignOutlinedButton}" Click="ClearLogsButton_OnClick" Content="清空日志" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <DataGrid x:Name="LogsDataGrid"
+                                                  Grid.Row="2"
+                                                  AutoGenerateColumns="False"
+                                                  CanUserAddRows="False"
+                                                  CanUserDeleteRows="False"
+                                                  IsReadOnly="True"
+                                                  materialDesign:DataGridAssist.CellPadding="12,8"
+                                                  ItemsSource="{Binding Logs}">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="时间" Binding="{Binding TimestampDisplay}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="100" />
+                                                <DataGridTextColumn Header="级别" Binding="{Binding Level}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="90" />
+                                                <DataGridTextColumn Header="来源" Binding="{Binding Source}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="120" />
+                                                <DataGridTextColumn Header="标题" Binding="{Binding Title}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="180" />
+                                                <DataGridTextColumn Header="内容" Binding="{Binding Message}" ElementStyle="{StaticResource CenteredTextColumnElementStyle}" Width="*" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </Grid>
+                                </materialDesign:Card>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </materialDesign:DialogHost>
+</Window>
+
+
+
+
+
+
+
+
+
+
+
